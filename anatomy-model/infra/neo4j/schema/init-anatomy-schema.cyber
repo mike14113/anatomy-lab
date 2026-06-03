@@ -1,0 +1,167 @@
+/* ============================================================
+   0. CLEAN START (optional)
+   ============================================================ */
+
+MATCH (n) DETACH DELETE n;
+
+
+/* ============================================================
+   1. GRAPH SCHEMA (constraints + indexes)
+   ============================================================ */
+
+CREATE CONSTRAINT system_id IF NOT EXISTS
+FOR (s:System)
+REQUIRE s.id IS UNIQUE;
+
+CREATE CONSTRAINT organ_id IF NOT EXISTS
+FOR (o:Organ)
+REQUIRE o.id IS UNIQUE;
+
+CREATE CONSTRAINT region_id IF NOT EXISTS
+FOR (r:Region)
+REQUIRE r.id IS UNIQUE;
+
+CREATE CONSTRAINT bone_id IF NOT EXISTS
+FOR (b:Bone)
+REQUIRE b.id IS UNIQUE;
+
+CREATE CONSTRAINT muscle_id IF NOT EXISTS
+FOR (m:Muscle)
+REQUIRE m.id IS UNIQUE;
+
+CREATE CONSTRAINT nerve_id IF NOT EXISTS
+FOR (n:Nerve)
+REQUIRE n.id IS UNIQUE;
+
+CREATE CONSTRAINT vessel_id IF NOT EXISTS
+FOR (v:Vessel)
+REQUIRE v.id IS UNIQUE;
+
+CREATE INDEX organ_name IF NOT EXISTS
+FOR (o:Organ)
+ON (o.name);
+
+
+/* ============================================================
+   2. ANATOMY DOMAIN SCHEMA (labels + relationship types)
+   ============================================================ */
+
+/*
+Node labels:
+  - System
+  - Organ
+  - Region
+  - Bone
+  - Muscle
+  - Nerve
+  - Vessel
+  - Ligament
+  - Tissue
+
+Relationship types:
+  - PART_OF
+  - INNERVATES
+  - SUPPLIES
+  - ATTACHES_TO
+  - ADJACENT_TO
+  - CONTRIBUTES_TO_FUNCTION
+  - LOCATED_IN
+  - CONNECTS
+*/
+
+
+/* ============================================================
+   3. STARTER DATASET (minimal but functional)
+   ============================================================ */
+
+/* --- Systems --- */
+MERGE (:System {id: "cardiovascular", name: "Cardiovascular System"});
+MERGE (:System {id: "respiratory", name: "Respiratory System"});
+MERGE (:System {id: "nervous", name: "Nervous System"});
+MERGE (:System {id: "musculoskeletal", name: "Musculoskeletal System"});
+
+/* --- Organs --- */
+MERGE (:Organ {id: "heart", name: "Heart"});
+MERGE (:Organ {id: "lungs", name: "Lungs"});
+MERGE (:Organ {id: "brain", name: "Brain"});
+
+/* --- Bones --- */
+MERGE (:Bone {id: "femur", name: "Femur"});
+MERGE (:Bone {id: "humerus", name: "Humerus"});
+
+/* --- Muscles --- */
+MERGE (:Muscle {id: "biceps_brachii", name: "Biceps Brachii"});
+MERGE (:Muscle {id: "iliotibial_band", name: "Iliotibial Band"});
+
+/* --- Nerves --- */
+MERGE (:Nerve {id: "sciatic_nerve", name: "Sciatic Nerve"});
+
+/* --- Vessels --- */
+MERGE (:Vessel {id: "aorta", name: "Aorta"});
+MERGE (:Vessel {id: "pulmonary_artery", name: "Pulmonary Artery"});
+
+
+/* ============================================================
+   4. RELATIONSHIPS
+   ============================================================ */
+
+/* Systems → Organs */
+MATCH (s:System {id: "cardiovascular"}), (o:Organ {id: "heart"})
+MERGE (o)-[:PART_OF]->(s);
+
+MATCH (s:System {id: "respiratory"}), (o:Organ {id: "lungs"})
+MERGE (o)-[:PART_OF]->(s);
+
+MATCH (s:System {id: "nervous"}), (o:Organ {id: "brain"})
+MERGE (o)-[:PART_OF]->(s);
+
+/* Muscles → Bones */
+MATCH (m:Muscle {id: "biceps_brachii"}), (b:Bone {id: "humerus"})
+MERGE (m)-[:ATTACHES_TO]->(b);
+
+/* IT band → Femur */
+MATCH (m:Muscle {id: "iliotibial_band"}), (b:Bone {id: "femur"})
+MERGE (m)-[:ATTACHES_TO]->(b);
+
+/* Nerves → Muscles */
+MATCH (n:Nerve {id: "sciatic_nerve"}), (m:Muscle {id: "iliotibial_band"})
+MERGE (n)-[:INNERVATES]->(m);
+
+/* Vessels → Organs */
+MATCH (v:Vessel {id: "aorta"}), (o:Organ {id: "heart"})
+MERGE (v)-[:SUPPLIES]->(o);
+
+MATCH (v:Vessel {id: "pulmonary_artery"}), (o:Organ {id: "lungs"})
+MERGE (v)-[:SUPPLIES]->(o);
+
+
+/* ============================================================
+   5. QUERY PACK (ready-to-run)
+   ============================================================ */
+
+/* List all systems */
+MATCH (s:System) RETURN s ORDER BY s.name;
+
+/* List all organs and their systems */
+MATCH (o:Organ)-[:PART_OF]->(s:System)
+RETURN o.name AS organ, s.name AS system;
+
+/* Show IT band attachments */
+MATCH (m:Muscle {id: "iliotibial_band"})-[r:ATTACHES_TO]->(b:Bone)
+RETURN m, r, b;
+
+/* Show what innervates the IT band */
+MATCH (n:Nerve)-[:INNERVATES]->(m:Muscle {id: "iliotibial_band"})
+RETURN n, m;
+
+/* Show blood supply to the heart */
+MATCH (v:Vessel)-[:SUPPLIES]->(o:Organ {id: "heart"})
+RETURN v, o;
+
+/* Visualize the musculoskeletal system */
+MATCH (m:Muscle)-[r:ATTACHES_TO]->(b:Bone)
+RETURN m, r, b;
+
+/* Full graph overview */
+MATCH (n)-[r]->(m)
+RETURN n, r, m;

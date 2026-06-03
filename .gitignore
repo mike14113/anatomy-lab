@@ -1,0 +1,97 @@
+# ============================================================
+# Anatomy Lab Project — Git Ignore Rules
+# Deterministic, safe, and tuned for Neo4j + PostGIS + Docker
+# ============================================================
+
+
+# ------------------------------------------------------------
+# Neo4j Runtime Data (NEVER commit)
+# ------------------------------------------------------------
+infra/neo4j/data/
+infra/neo4j/logs/
+infra/neo4j/import/
+infra/neo4j/plugins/
+infra/neo4j/metrics/
+infra/neo4j/conf/neo4j.conf.bak
+
+
+# ------------------------------------------------------------
+# PostGIS Runtime Data (NEVER commit)
+# ------------------------------------------------------------
+infra/postgis/data/
+
+
+# ------------------------------------------------------------
+# Sanity Check / Temp Files
+# ------------------------------------------------------------
+*.permtest
+*.tmp
+*.temp
+*.swp
+*.swo
+
+
+# ------------------------------------------------------------
+# Docker Artifacts
+# ------------------------------------------------------------
+*.pid
+*.pid.lock
+docker-compose.override.yml
+docker-compose.local.yml
+.env
+.env.local
+
+
+# ------------------------------------------------------------
+# Python (if you add ETL or tooling later)
+# ------------------------------------------------------------
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+env/
+pip-wheel-metadata/
+build/
+dist/
+*.egg-info/
+
+
+# ------------------------------------------------------------
+# Node / JS (if you add a UI later)
+# ------------------------------------------------------------
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-store/
+
+
+# ------------------------------------------------------------
+# VS Code / Editor Files
+# ------------------------------------------------------------
+.vscode/
+.history/
+*.code-workspace
+
+
+# ------------------------------------------------------------
+# OS / WSL / Misc
+# ------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+*.lnk
+*.bak
+*.orig
+*.old
+
+
+# ------------------------------------------------------------
+# Logs
+# ------------------------------------------------------------
+*.log
+logs/
+log/
