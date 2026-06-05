@@ -1,8 +1,7 @@
 /* ============================================================
-   0. CLEAN START (optional)
+   ANATOMY-LAB — IDEMPOTENT NEO4J SCHEMA INITIALIZATION
+   Safe to run multiple times. No duplicates. No destructive ops.
    ============================================================ */
-
-MATCH (n) DETACH DELETE n;
 
 
 /* ============================================================
@@ -43,66 +42,38 @@ ON (o.name);
 
 
 /* ============================================================
-   2. ANATOMY DOMAIN SCHEMA (labels + relationship types)
+   2. DOMAIN NODES (idempotent MERGE)
    ============================================================ */
 
-/*
-Node labels:
-  - System
-  - Organ
-  - Region
-  - Bone
-  - Muscle
-  - Nerve
-  - Vessel
-  - Ligament
-  - Tissue
+/* Systems */
+MERGE (s:System {id: "cardiovascular"}) SET s.name = "Cardiovascular System";
+MERGE (s:System {id: "respiratory"})    SET s.name = "Respiratory System";
+MERGE (s:System {id: "nervous"})        SET s.name = "Nervous System";
+MERGE (s:System {id: "musculoskeletal"}) SET s.name = "Musculoskeletal System";
 
-Relationship types:
-  - PART_OF
-  - INNERVATES
-  - SUPPLIES
-  - ATTACHES_TO
-  - ADJACENT_TO
-  - CONTRIBUTES_TO_FUNCTION
-  - LOCATED_IN
-  - CONNECTS
-*/
+/* Organs */
+MERGE (o:Organ {id: "heart"}) SET o.name = "Heart";
+MERGE (o:Organ {id: "lungs"}) SET o.name = "Lungs";
+MERGE (o:Organ {id: "brain"}) SET o.name = "Brain";
+
+/* Bones */
+MERGE (b:Bone {id: "femur"})   SET b.name = "Femur";
+MERGE (b:Bone {id: "humerus"}) SET b.name = "Humerus";
+
+/* Muscles */
+MERGE (m:Muscle {id: "biceps_brachii"})   SET m.name = "Biceps Brachii";
+MERGE (m:Muscle {id: "iliotibial_band"})  SET m.name = "Iliotibial Band";
+
+/* Nerves */
+MERGE (n:Nerve {id: "sciatic_nerve"}) SET n.name = "Sciatic Nerve";
+
+/* Vessels */
+MERGE (v:Vessel {id: "aorta"})            SET v.name = "Aorta";
+MERGE (v:Vessel {id: "pulmonary_artery"}) SET v.name = "Pulmonary Artery";
 
 
 /* ============================================================
-   3. STARTER DATASET (minimal but functional)
-   ============================================================ */
-
-/* --- Systems --- */
-MERGE (:System {id: "cardiovascular", name: "Cardiovascular System"});
-MERGE (:System {id: "respiratory", name: "Respiratory System"});
-MERGE (:System {id: "nervous", name: "Nervous System"});
-MERGE (:System {id: "musculoskeletal", name: "Musculoskeletal System"});
-
-/* --- Organs --- */
-MERGE (:Organ {id: "heart", name: "Heart"});
-MERGE (:Organ {id: "lungs", name: "Lungs"});
-MERGE (:Organ {id: "brain", name: "Brain"});
-
-/* --- Bones --- */
-MERGE (:Bone {id: "femur", name: "Femur"});
-MERGE (:Bone {id: "humerus", name: "Humerus"});
-
-/* --- Muscles --- */
-MERGE (:Muscle {id: "biceps_brachii", name: "Biceps Brachii"});
-MERGE (:Muscle {id: "iliotibial_band", name: "Iliotibial Band"});
-
-/* --- Nerves --- */
-MERGE (:Nerve {id: "sciatic_nerve", name: "Sciatic Nerve"});
-
-/* --- Vessels --- */
-MERGE (:Vessel {id: "aorta", name: "Aorta"});
-MERGE (:Vessel {id: "pulmonary_artery", name: "Pulmonary Artery"});
-
-
-/* ============================================================
-   4. RELATIONSHIPS
+   3. RELATIONSHIPS (idempotent MERGE)
    ============================================================ */
 
 /* Systems → Organs */
@@ -136,31 +107,27 @@ MERGE (v)-[:SUPPLIES]->(o);
 
 
 /* ============================================================
-   5. QUERY PACK (ready-to-run)
+   4. QUERY PACK (safe to re-run)
    ============================================================ */
 
 /* List all systems */
 MATCH (s:System) RETURN s ORDER BY s.name;
 
-/* List all organs and their systems */
+/* Organs + their systems */
 MATCH (o:Organ)-[:PART_OF]->(s:System)
 RETURN o.name AS organ, s.name AS system;
 
-/* Show IT band attachments */
+/* IT band attachments */
 MATCH (m:Muscle {id: "iliotibial_band"})-[r:ATTACHES_TO]->(b:Bone)
 RETURN m, r, b;
 
-/* Show what innervates the IT band */
+/* Innervation of IT band */
 MATCH (n:Nerve)-[:INNERVATES]->(m:Muscle {id: "iliotibial_band"})
 RETURN n, m;
 
-/* Show blood supply to the heart */
+/* Blood supply to heart */
 MATCH (v:Vessel)-[:SUPPLIES]->(o:Organ {id: "heart"})
 RETURN v, o;
-
-/* Visualize the musculoskeletal system */
-MATCH (m:Muscle)-[r:ATTACHES_TO]->(b:Bone)
-RETURN m, r, b;
 
 /* Full graph overview */
 MATCH (n)-[r]->(m)

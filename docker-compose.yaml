@@ -1,0 +1,32 @@
+#version: '3.8'
+services:
+  neo4j:
+    image: neo4j:5.11
+    environment:
+      NEO4J_AUTH: neo4j/silversilver
+      NEO4J_dbms_connector_bolt_tls__level: DISABLED
+      NEO4J_dbms_connector_https_enabled: "false"
+    volumes:
+      - ./infra/neo4j/data:/var/lib/neo4j/data
+      - ./infra/neo4j/logs:/var/lib/neo4j/logs
+      - ./infra/neo4j/import:/var/lib/neo4j/import
+      - ./infra/neo4j/migrations:/var/lib/neo4j/import/migrations
+    ports:
+      - "7475:7474"
+      - "7688:7687"
+
+  postgis:
+    image: postgis/postgis:15-3.4
+    environment:
+      POSTGRES_DB: anatomy
+      POSTGRES_USER: anatomy
+      POSTGRES_PASSWORD: anatomypass
+    volumes:
+      - ./infra/postgis/data:/var/lib/postgresql/data
+      - ./infra/postgis/schema:/docker-entrypoint-initdb.d
+      - ./infra/postgis/migrations:/var/lib/postgresql/import/migrations
+
+    # PostGIS is project-local only (no host port)
+    # If you want WSL access, uncomment:
+    # ports:
+    #   - "55432:5432"

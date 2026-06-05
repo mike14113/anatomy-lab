@@ -95,3 +95,76 @@ $RECYCLE.BIN/
 *.log
 logs/
 log/
+
+# ============================================================
+# Anatomy Lab — Ontology & Import Pipeline Exclusions
+# ============================================================
+
+# ------------------------------
+# Raw ontology sources (HUGE)
+# ------------------------------
+# FMA
+infra/ontology/fma/*
+!infra/ontology/fma/README.md
+
+# Uberon
+infra/ontology/uberon/*
+!infra/ontology/uberon/README.md
+
+# Human Reference Atlas (HRA)
+infra/ontology/hra/*
+!infra/ontology/hra/README.md
+
+# Any OWL, RDF, OBO files anywhere
+*.owl
+*.rdf
+*.obo
+*.ttl
+*.xml
+
+# ------------------------------
+# Intermediate extraction outputs
+# ------------------------------
+# Normalized CSVs/JSON before staging
+infra/ontology/normalized/*
+!infra/ontology/normalized/README.md
+
+# Temporary working files
+infra/ontology/tmp/*
+infra/ontology/cache/*
+infra/ontology/work/*
+*.tmp
+*.bak
+
+# ------------------------------
+# Neo4j import staging
+# ------------------------------
+infra/neo4j/import/staging/*
+!infra/neo4j/import/staging/README.md
+
+# Neo4j bulk import scratch
+infra/neo4j/import/bulk/*
+!infra/neo4j/import/bulk/README.md
+
+# ------------------------------
+# PostGIS import staging
+# ------------------------------
+infra/postgis/import/staging/*
+!infra/postgis/import/staging/README.md
+
+# ------------------------------
+# Logs and debug output
+# ------------------------------
+*.log
+*.err
+*.out
+
+# ------------------------------
+# Python / Node / tooling caches
+# ------------------------------
+__pycache__/
+*.pyc
+.cache/
+node_modules/
+dist/
+build/

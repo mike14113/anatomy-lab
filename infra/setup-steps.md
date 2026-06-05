@@ -107,7 +107,7 @@ infra/neo4j/schema/anatomy-init.cypher
 Run it:
 
 ```
-cypher-shell -u neo4j -p silversilver -a bolt://localhost:7688 -f infra/neo4j/schema/anatomy-init.cypher
+cypher-shell -u neo4j -p silversilver -a bolt://localhost:7688 -f infra/neo4j/schema/init-anatomy-schema.cypher
 ```
 
 This file contains:
@@ -168,7 +168,7 @@ MATCH (o:Organ)-[:PART_OF]->(s:System) RETURN o, s;
 Check PostGIS version:
 
 ```
-psql -h localhost -U anatomy -d anatomy -c "SELECT postgis_full_version();"
+psql -h localhost -U anatomy -d anatomy -c 'SELECT postgis_full_version();'
 ```
 
 List tables:
